@@ -1,0 +1,13 @@
+# Run artifacts (stay on the cluster, never committed)
+results/
+*.npz
+*.parquet
+*.png
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
