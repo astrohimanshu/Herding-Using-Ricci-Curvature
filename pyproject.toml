@@ -10,6 +10,10 @@ dependencies = [
     "networkx",
     "pot",
     "matplotlib",
+    "jupyterlab>=4.6.2",
+    "nbconvert>=7.17.1",
+    "pandas>=3.0.5",
+    "statsmodels>=0.14.6",
 ]
 
 [build-system]
