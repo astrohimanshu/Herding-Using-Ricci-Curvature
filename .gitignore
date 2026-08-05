@@ -1,5 +1,7 @@
 # Run artifacts (stay on the cluster, never committed)
 results/
+results/figures/
+results/tables/
 *.npz
 *.parquet
 *.png
