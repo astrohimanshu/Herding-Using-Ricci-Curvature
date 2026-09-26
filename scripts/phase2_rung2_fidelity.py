@@ -60,7 +60,13 @@ def main():
         st = d[f"stances_{cond}"][:a.T]
         prev = ["(no comments yet)"] * N
         rows = []
-        for t in range(a.T):
+        part = OUT / f"{tag}_partial.parquet"
+        t_start = 0
+        if part.exists():                                   # resume after a crash
+            pdf = pd.read_parquet(part); rows = pdf.to_dict("records"); t_start = int(pdf["day"].max()) + 1
+            prev = [pdf[(pdf.day == t_start - 1) & (pdf.agent == i)]["text"].iloc[0] for i in range(N)]
+            print(f"[fidelity] resuming {tag} at day {t_start}", flush=True)
+        for t in range(t_start, a.T):
             chats = []
             for i in range(N):
                 pick = rng.choice(followees[i], min(3, len(followees[i])), replace=False)
@@ -71,6 +77,7 @@ def main():
             for i in range(N):
                 rows.append(dict(day=t, agent=i, style=styles[i], stance=int(st[t, i]), text=texts[i]))
             if t % 10 == 9:
+                pd.DataFrame(rows).to_parquet(part, index=False)
                 print(f"[fidelity] {tag} day {t+1}/{a.T} {time.time()-t0:.0f}s {gen.throughput()['gen_tok_per_s']:.0f} tok/s", flush=True)
         df = pd.DataFrame(rows)
         df["read_stance"] = clf.predict(enc.encode(df["text"].tolist(), batch_size=128, normalize_embeddings=True)).astype(int)
