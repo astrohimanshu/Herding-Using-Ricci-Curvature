@@ -87,7 +87,7 @@ def score_runs(runs, signal, agreement="primary"):
     return out
 
 
-def full_evaluation(runs, t_c, T, cal_mask, agreements=("primary", "active"), fa_rate=0.10):
+def full_evaluation(runs, t_c, T, cal_mask, agreements=("primary", "active"), fa_rate=0.10, pos_ref="tc"):
     rows = []
     for agr in agreements:
         for sig, (src, col, sign, desc, _floor) in SIGNALS.items():
@@ -95,12 +95,12 @@ def full_evaluation(runs, t_c, T, cal_mask, agreements=("primary", "active"), fa
                 continue                       # baselines do not depend on the agreement definition
             scored = score_runs(runs, sig, agr)
             for d in DETECTORS:
-                row = ev.evaluate_detector(scored[d], d, t_c, T, cal_mask, fa_rate=fa_rate)
+                row = ev.evaluate_detector(scored[d], d, t_c, T, cal_mask, fa_rate=fa_rate, pos_ref=pos_ref)
                 row.update(signal=sig, agreement=agr if src != "M" else "n/a", family=
                            "GeomHerd" if sig.startswith("curv") else ("graph" if sig.startswith("graph") else "baseline"),
                            description=desc)
                 rows.append(row)
-    cols = ["family", "signal", "agreement", "detector", "n_cal", "n_test", "threshold",
+    cols = ["family", "signal", "agreement", "detector", "positives_ref", "n_cal", "n_test", "threshold",
             "auroc_hard", "auroc_hard_lo", "auroc_hard_hi", "auroc_easy", "auroc_easy_lo",
             "auroc_easy_hi", "detection_rate_window", "detection_rate_before_tc", "early_alarm_rate",
             "lead_tc_median", "lead_tc_q1", "lead_tc_q3", "lead_tauobs_median", "lead_tauobs_q1",

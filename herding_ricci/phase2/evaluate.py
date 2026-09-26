@@ -54,10 +54,12 @@ def calibrate_threshold(run_max_scores, fa_rate=0.10):
 
 
 def evaluate_detector(runs, detector_key, t_c, T, cal_mask, win=60, fa_rate=0.10,
-                      seed=0):
+                      seed=0, pos_ref="tc"):
     """runs: list of dicts with keys
          ts, score_ramp, score_ctrl (arrays over snapshots), tau_obs_ramp (day or None)
        cal_mask: boolean array, True for calibration seeds.
+       pos_ref: "tc" scores positives in [t_c - win, t_c); "tau_obs" uses each run's own
+                observed tipping day instead (for first-order, stochastic jumps).
     Returns a one-row dict of metrics computed on the test seeds only."""
     runs = list(runs)
     cal_mask = np.asarray(cal_mask, bool)
@@ -68,7 +70,9 @@ def evaluate_detector(runs, detector_key, t_c, T, cal_mask, win=60, fa_rate=0.10
     thr = calibrate_threshold([np.nanmax(np.nan_to_num(r["score_ctrl"], nan=-np.inf))
                                for r in cal], fa_rate)
 
-    pos = [window_max(r["ts"], r["score_ramp"], t_c - win, t_c) for r in test]
+    def ref(r):
+        return r["tau_obs_ramp"] if (pos_ref == "tau_obs" and r["tau_obs_ramp"] is not None) else t_c
+    pos = [window_max(r["ts"], r["score_ramp"], ref(r) - win, ref(r)) for r in test]
     neg_hard = [window_max(r["ts"], r["score_ctrl"], T - win, T) for r in test]
     neg_easy = [window_max(r["ts"], r["score_ctrl"], t_c - win, t_c) for r in test]
 
@@ -78,14 +82,15 @@ def evaluate_detector(runs, detector_key, t_c, T, cal_mask, win=60, fa_rate=0.10
     ci_e = auroc_ci(pos, neg_easy, seed=seed)
 
     alarms = [first_alarm(r["ts"], r["score_ramp"], thr) for r in test]
-    det_window = np.mean([a is not None and t_c - win <= a < t_c for a in alarms])
-    det_before = np.mean([a is not None and a < t_c for a in alarms])
+    refs = [ref(r) for r in test]
+    det_window = np.mean([a is not None and rf - win <= a < rf for a, rf in zip(alarms, refs)])
+    det_before = np.mean([a is not None and a < rf for a, rf in zip(alarms, refs)])
     leads = np.array([t_c - a for a in alarms if a is not None and a < t_c], float)
     leads_obs = np.array([r["tau_obs_ramp"] - a for r, a in zip(test, alarms)
                           if a is not None and r["tau_obs_ramp"] is not None
                           and a < r["tau_obs_ramp"]], float)
     fa_test = np.mean([first_alarm(r["ts"], r["score_ctrl"], thr) is not None for r in test])
-    early_fa = np.mean([a is not None and a < t_c - win for a in alarms])
+    early_fa = np.mean([a is not None and a < rf - win for a, rf in zip(alarms, refs)])
 
     def med_iqr(v):
         if len(v) == 0:
@@ -94,7 +99,7 @@ def evaluate_detector(runs, detector_key, t_c, T, cal_mask, win=60, fa_rate=0.10
 
     l_med, l_q1, l_q3 = med_iqr(leads)
     o_med, o_q1, o_q3 = med_iqr(leads_obs)
-    return dict(detector=detector_key, n_test=len(test), n_cal=len(cal), threshold=thr,
+    return dict(detector=detector_key, positives_ref=pos_ref, n_test=len(test), n_cal=len(cal), threshold=thr,
                 auroc_hard=au_h, auroc_hard_lo=ci_h[0], auroc_hard_hi=ci_h[1],
                 auroc_easy=au_e, auroc_easy_lo=ci_e[0], auroc_easy_hi=ci_e[1],
                 detection_rate_window=float(det_window),
