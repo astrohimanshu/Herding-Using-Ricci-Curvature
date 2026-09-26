@@ -1,0 +1,17 @@
+[project]
+name = "herding-ricci-llm"
+version = "0.1.0"
+description = "Separate environment for the LLM text channel and LLM agents (Phase 2); the curvature pipeline stays in the root environment"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "transformers",
+    "accelerate",
+    "sentence-transformers",
+    "scikit-learn",
+    "pandas",
+    "pyarrow",
+    "huggingface_hub",
+    "hf_transfer",
+    "numpy",
+]
