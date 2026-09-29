@@ -1,0 +1,23 @@
+block,day,J,edges kept,kappa_bar_plus,CUSUM S_t,alarm,M,|M| 3-day mean,event,A,B,C,D,E,agent,edge,w,W1,kappa,sign
+per-day summary,4.0,1.182,1.0,0.0,0.0,,0.4,0.33,,,,,,,,,,,,
+per-day summary,5.0,1.409,2.0,0.0,0.0,,0.6,0.47,,,,,,,,,,,,
+per-day summary,6.0,1.636,1.0,0.0,0.0,,0.4,0.47,,,,,,,,,,,,
+per-day summary,7.0,1.864,3.0,0.7381,0.6381,,0.4,0.47,,,,,,,,,,,,
+per-day summary,8.0,2.091,3.0,0.75,1.2881,ALARM,0.4,0.4,,,,,,,,,,,,
+per-day summary,9.0,2.318,3.0,0.7381,1.9262,ALARM,0.4,0.4,,,,,,,,,,,,
+per-day summary,10.0,2.545,2.0,0.5,2.3262,ALARM,0.6,0.47,,,,,,,,,,,,
+per-day summary,11.0,2.773,2.0,0.5,2.7262,ALARM,0.8,0.6,EVENT,,,,,,,,,,,
+per-day summary,12.0,3.0,3.0,0.7381,3.3643,ALARM,0.8,0.73,EVENT,,,,,,,,,,,
+"w at day 8 (kept, w > 0.5)",,,,,,,,,,0.0,1.0,1.0,0.0,0.0,A,,,,,
+"w at day 8 (kept, w > 0.5)",,,,,,,,,,1.0,0.0,1.0,0.0,0.0,B,,,,,
+"w at day 8 (kept, w > 0.5)",,,,,,,,,,1.0,1.0,0.0,0.0,0.0,C,,,,,
+"w at day 8 (kept, w > 0.5)",,,,,,,,,,0.0,0.0,0.0,0.0,0.0,D,,,,,
+"w at day 8 (kept, w > 0.5)",,,,,,,,,,0.0,0.0,0.0,0.0,0.0,E,,,,,
+walk cloud mu at day 8 (row = agent),,,,,,,,,,0.5,0.25,0.25,0.0,0.0,A,,,,,
+walk cloud mu at day 8 (row = agent),,,,,,,,,,0.25,0.5,0.25,0.0,0.0,B,,,,,
+walk cloud mu at day 8 (row = agent),,,,,,,,,,0.25,0.25,0.5,0.0,0.0,C,,,,,
+walk cloud mu at day 8 (row = agent),,,,,,,,,,0.0,0.0,0.0,0.5,0.0,D,,,,,
+walk cloud mu at day 8 (row = agent),,,,,,,,,,0.0,0.0,0.0,0.0,0.5,E,,,,,
+edges at day 8,,,,,,,,,,,,,,,,A-B,1.0,0.25,0.75,positive (clique)
+edges at day 8,,,,,,,,,,,,,,,,A-C,1.0,0.25,0.75,positive (clique)
+edges at day 8,,,,,,,,,,,,,,,,B-C,1.0,0.25,0.75,positive (clique)

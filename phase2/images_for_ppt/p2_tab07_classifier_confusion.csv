@@ -1,0 +1,10 @@
+style,true stance,read as against,read as silent,read as for,n comments,accuracy of this style
+hedged,against,0.44,0.23,0.33,900,0.591
+hedged,silent,0.12,0.73,0.15,900,0.591
+hedged,for,0.21,0.18,0.61,900,0.591
+plain,against,0.87,0.04,0.08,900,0.901
+plain,silent,0.02,0.97,0.01,900,0.901
+plain,for,0.12,0.02,0.86,900,0.901
+sarcastic,against,0.45,0.17,0.38,900,0.481
+sarcastic,silent,0.24,0.57,0.19,900,0.481
+sarcastic,for,0.42,0.16,0.42,900,0.481

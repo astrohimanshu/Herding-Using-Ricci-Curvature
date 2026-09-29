@@ -16,3 +16,8 @@ __pycache__/
 
 # Job logs
 logs/
+
+# phase2 run outputs and job logs
+phase2/results/
+phase2/logs/
+phase2/MORNING.md

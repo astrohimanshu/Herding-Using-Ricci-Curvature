@@ -1,0 +1,4 @@
+question,evidence,verdict
+"1. General crowd-clumping detector, or finance-only?","gradual crowd: best curvature AUROC 0.82 [0.73, 0.90], recall 0.50 at FA 0.06, median lead 13 d before t_c (Part 1 market: 0.84). Abrupt crowd: 0.55 [0.50, 0.61] - no usable warning.",~  works on gradual crowds without any price; fails on abrupt (silent-majority) crowds
+2. Can the alarm rule be fixed?,the paper's series (strict mean kappa+) stays at chance: AUROC 0.51. A rolling-baseline CUSUM on the bridge share / mean curvature reaches 0.82 with recall 0.50 at FA 0.06; the edge count alone gives 0.78.,"yes, partly: change the signal (bridge share, mean curvature) and calibrate; but density explains most of the gain"
+3. Does curvature beat critical slowing down?,"gradual: curvature 0.82 vs best baseline 0.66 (7-day |M| (order parameter itself), cusum). Abrupt: curvature 0.55 vs best baseline 0.81 (rolling variance of M (CSD), zscore).",gradual: yes; abrupt: no

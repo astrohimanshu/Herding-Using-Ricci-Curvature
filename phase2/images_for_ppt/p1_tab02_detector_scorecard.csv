@@ -1,0 +1,12 @@
+signal,detector,recall (alarm in 60 snapshots before tau*),any alarm before tau*,false-alarm rate (test controls),AUROC hard [95% CI],"median lead, steps [IQR]",n leads
+m+ positive-curvature mass,z-score,0.43,0.43,0.07,"0.84 [0.71, 0.95]","40 [10, 120]",13
+m+ positive-curvature mass,CUSUM,0.57,0.57,0.13,"0.82 [0.70, 0.92]","100 [34, 169]",17
+mean curvature (all edges),z-score,0.1,0.1,0.23,"0.55 [0.38, 0.71]","52 [34, 154]",3
+mean curvature (all edges),CUSUM,0.3,0.3,0.03,"0.60 [0.44, 0.76]","100 [60, 149]",9
+bridge fraction decline,z-score,0.03,0.03,0.03,"0.39 [0.25, 0.54]","72 [72, 72]",1
+bridge fraction decline,CUSUM,0.2,0.2,0.07,"0.60 [0.43, 0.74]","84 [47, 120]",6
+strict mean kappa+,z-score,0.07,0.07,0.17,"0.42 [0.27, 0.57]","102 [72, 131]",2
+strict mean kappa+,CUSUM,0.2,0.2,0.17,"0.47 [0.31, 0.62]","140 [80, 240]",6
+edge count (density),z-score,0.97,0.97,0.27,"0.99 [0.96, 1.00]","56 [10, 130]",29
+edge count (density),CUSUM,0.73,0.73,0.17,"0.89 [0.79, 0.96]","58 [26, 129]",22
+m+ positive-curvature mass,fixed 0.30 (Phase 1),0.47,0.47,0.03,"0.86 [0.74, 0.95]","103 [40, 182]",14
