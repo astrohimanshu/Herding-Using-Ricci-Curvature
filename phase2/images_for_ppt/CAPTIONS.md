@@ -39,3 +39,8 @@ One plain-language sentence per image and the CSV it was drawn from.
 - `p2_tab05_comment_feed` — Four people of the gradual demo ramp (seed 84) on days 20, 100, 140, 160 and 200: style, true stance, the LLM comment and what the classifier read (source: phase2/results/part2/text_d0.5, results/phase2_rung2/bank_main_read.parquet)
 - `p2_tab06_comment_samples` — One example comment per style x stance cell, with the classifier's reading (source: results/phase2_rung2/bank_main_read.parquet)
 - `p2_tab07_classifier_confusion` — Row-normalised confusion of the comment reader by writing style, with the accuracy per style (source: results/phase2_rung2/confusion_by_style.csv, classifier_report.json)
+- `p1_fig02c_curvature_alarm_slide` — Slide-sized redraw of p1_fig02c: the positive-curvature mass and the calibrated alarm on the demo market (source: phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv)
+- `p1_fig02d_order_parameter_slide` — Slide-sized redraw of p1_fig02d: the order parameter, the herding event and the lead on the demo market (source: phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv)
+- `p1_fig04_csad_vs_curvature_slide` — Slide-sized redraw of p1_fig04: positive-curvature mass (actions) against CSAD (prices) on the demo market (source: phase2/results/part1/runs/ramp_c004.npz)
+- `p1_fig05a_toy_actions_slide` — Slide-sized redraw of p1_fig05a: the five-trader action table with the day-8 window, alarm day and event day (source: p1_tab01_toy_numbers.csv)
+- `p1_fig05b_toy_graph_slide` — Slide-sized redraw of p1_fig05b: the toy's day-8 graph with the weight and curvature of every edge (source: p1_tab01_toy_numbers.csv)
