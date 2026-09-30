@@ -50,18 +50,31 @@ alarm, _, _ = F.demo_alarm(demo, ev)
 SRC = "phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv"
 
 fig, ax = plt.subplots(figsize=(8, 4.2)); F._panel_mass(ax, demo, alarm, tau, title=True)
-ax.set_title("GeomHerd signal $m^+(t)$ and its alarm"); ax.set_xlabel("Simulator step $t$ (trading rounds)"); bump(ax, 2)
-ax.texts[0].set_position((alarm - 445, 0.62)); fig.tight_layout()
+ax.set_title("GeomHerd signal $m^+(t)$ and its alarm"); ax.set_xlabel("Simulator step $t$ (trading rounds)"); bump(ax, 1)
+# at half-slide width the full-length legend reaches the annotation box and hides it
+handles, _ = ax.get_legend_handles_labels()
+ax.legend(handles, ["$m^+(t)$, the GeomHerd signal", "Phase 1 fixed threshold 0.30", f"herding event $\\tau^*$ = {tau}",
+                    f"alarm $\\tau_{{geom}}$ = {alarm}"], loc="upper right", fontsize=12, framealpha=0.95)
+ax.texts[0].set_text(f"alarm $\\tau_{{geom}}$ = {alarm}\n(z-score rule, 10 % FA)"); ax.texts[0].set_position((alarm - 440, 0.6))
+ax.set_ylim(0, 1.0); fig.tight_layout()
 save(fig, "p1_fig02c_curvature_alarm_slide", "Slide-sized redraw of p1_fig02c: the positive-curvature mass and the calibrated alarm on the demo market", SRC)
 
 fig, ax = plt.subplots(figsize=(8, 4.2)); F._panel_va(ax, demo, alarm, tau, title=True)
-ax.set_title("Answer key: order parameter $V_a(t)$ crosses 0.5 after the alarm"); bump(ax, 2); fig.tight_layout()
+ax.set_title("Answer key: order parameter $V_a(t)$ crosses 0.5 after the alarm"); bump(ax, 1)
+# the lead label sits on the rising curve at this width: beside the double arrow, right of the event line, instead
+lead = ax.texts[2]; lead.set_position((tau + 30, 0.15)); lead.set_ha("left"); lead.set_va("center"); lead.set_fontsize(12)
+fig.tight_layout()
 save(fig, "p1_fig02d_order_parameter_slide", "Slide-sized redraw of p1_fig02d: the order parameter, the herding event and the lead on the demo market", SRC)
 
-fig = F.fig04_csad_vs_curvature(d); fig.set_size_inches(8, 4.2)
-ax = fig.axes[0]; ax.set_title("More curvature, less return dispersion (demo market)")
+fig = F.fig04_csad_vs_curvature(d); fig.set_size_inches(8, 3.8)
+ax, ax2 = fig.axes[0], fig.axes[1]; ax.set_title("More curvature, less return dispersion (demo market)")
 for a in fig.axes:
     bump(a, 1)
+# at slide size the long right-hand label overran the axes and the legend covered the event marker
+ax2.set_ylabel("CSAD (percent)", color=F.C_TIP); ax.set_ylim(0, 1.0); ax2.set_ylim(0.1, 1.3)
+h1, _ = ax.get_legend_handles_labels(); h2, _ = ax2.get_legend_handles_labels()
+ax.legend(h1 + h2, ["$m^+(t)$ (from actions)", "CSAD (from prices), 10-step mean"], loc="upper right", fontsize=12, framealpha=0.95)
+ev = ax.texts[0]; ev.xy = (tau, 0.82); ev.set_position((tau - 390, 0.82))
 fig.tight_layout()
 save(fig, "p1_fig04_csad_vs_curvature_slide", "Slide-sized redraw of p1_fig04: positive-curvature mass (actions) against CSAD (prices) on the demo market", "phase2/results/part1/runs/ramp_c004.npz")
 
