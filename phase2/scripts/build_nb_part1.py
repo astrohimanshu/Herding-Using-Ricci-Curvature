@@ -139,8 +139,9 @@ assert np.isclose(toy["snaps"][8]["kbar_plus"], 0.75) and toy["alarm_day"] == 9 
 print("asserted: kappa_bar_plus(8) = 0.75 (= 1 - 0.25*0.75/0.75), alarm day 9, tau* = 11, lead 2")
 S.table(F.toy_numbers_table(toy, p1_toy.summary_table), "toy-numbers", ppt_name="p1_tab01_toy_numbers", render=False,
         caption="Every intermediate of the five-trader toy: per-day kappa-bar-plus, CUSUM, V_a, plus the day-8 weights, walk clouds and per-edge curvature", source="p1_tab01_toy_numbers.csv")
-fig = render_table(summ, fontsize=12); fig.savefig(IMG / "p1_tab01_toy_numbers.png", dpi=200, bbox_inches="tight"); fig.savefig(IMG / "p1_tab01_toy_numbers.pdf", bbox_inches="tight"); plt.close(fig)
-fig = F.fig05_toy_walkthrough(toy)
+fig = render_table(summ, fontsize=12); fig.savefig(IMG / "p1_tab01_toy_numbers.png", dpi=200, bbox_inches="tight"); fig.savefig(IMG / "p1_tab01_toy_numbers.pdf", bbox_inches="tight"); plt.close(fig)""")
+
+code(r"""fig = F.fig05_toy_walkthrough(toy)
 S.fig(fig, "toy-walkthrough", ppt_name="p1_fig05_toy_walkthrough", caption="Five traders: A, B, C form a buying clique (positive curvature) two days before D's capitulation tips the order parameter", source="p1_tab01_toy_numbers.csv")
 plt.show()""")
 
@@ -167,17 +168,26 @@ md(r"""## 4. Results on the full market
 
 code(r"""S.fig(F.fig01_pipelines_overview(1), "pipelines-overview", ppt_name="p1_fig01_pipelines_overview",
       caption="The simulator produces the answer key (event time and CSAD) from prices and opinions; GeomHerd sees only the action stream", source="none (diagram)")
-plt.show()
-fig, info = F.fig02_money_trace(d)
+plt.show()""")
+
+md(r"""**The demo trajectory.** Actions, prices, the curvature signal and the order parameter of the demo market, with the alarm (blue) and the herding event (red).""")
+
+code(r"""fig, info = F.fig02_money_trace(d)
 S.fig(fig, "money-trace", ppt_name="p1_fig02_money_trace",
       caption=f"Demo market: the curvature alarm fires at step {info['alarm']}, {info['lead']} steps before the crowd tips at step {info['tau_star']}, while the contrarians still hold out", source="phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv")
-plt.show()
-fig, stats = F.fig03_graph_snapshots(d)
+plt.show()""")
+
+md(r"""**Three snapshots of the agreement graph** of the demo market: calm, at the alarm, and once herded; edges coloured by curvature.""")
+
+code(r"""fig, stats = F.fig03_graph_snapshots(d)
 S.fig(fig, "graph-snapshots", ppt_name="p1_fig03_graph_snapshots",
       caption="Agreement graph of the demo market: sparse when calm, a clique forming at the alarm, one dense positively curved block once herded", source="phase2/results/part1/runs/ramp_c004.npz")
 plt.show(); print(stats.to_string(index=False))
-S.table(stats, "graph-snapshot-stats")
-S.fig(F.fig04_csad_vs_curvature(d), "csad-vs-curvature", ppt_name="p1_fig04_csad_vs_curvature",
+S.table(stats, "graph-snapshot-stats")""")
+
+md(r"""**Curvature against CSAD** on the same run: the geometric signal (from actions) and the classical dispersion ruler (from prices).""")
+
+code(r"""S.fig(F.fig04_csad_vs_curvature(d), "csad-vs-curvature", ppt_name="p1_fig04_csad_vs_curvature",
       caption="On the demo run the positive-curvature mass rises as CSAD (return dispersion, from prices) collapses around the event", source="phase2/results/part1/runs/ramp_c004.npz")
 plt.show()""")
 
