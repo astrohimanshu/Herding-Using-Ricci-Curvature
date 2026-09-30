@@ -53,6 +53,14 @@ def demo_alarm(demo, ev, signal="curv_mass", detector="zscore"):
     return det.first_alarm(demo["ts"], s, float(row.threshold)), float(row.threshold), s
 
 
+def one_panel(panels, k):
+    """Keep panel k of a (suffix, fig, caption) list open and close the others (one image per notebook cell)."""
+    for i, (_, f, _) in enumerate(panels):
+        if i != k:
+            plt.close(f)
+    return panels[k]
+
+
 # ------------------------------------------------------------------ fig01 overview
 def _box(ax, x, y, w, h, text, fc="#eaf1fb", ec="#1f5fbf", fs=12):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.03",
@@ -111,52 +119,94 @@ def fig01_pipelines_overview(part=1):
 
 
 # ------------------------------------------------------------------ fig02 money trace
-def fig02_money_trace(d):
-    demo, ev = d["demo"], d["eval"]
-    tau = demo["tau_star"]
-    alarm, thr, score = demo_alarm(demo, ev)
-    T = cws.T_STEPS
-    fig, axes = plt.subplots(4, 1, figsize=(12, 11), sharex=True, gridspec_kw={"height_ratios": [1.6, 1, 1, 1]})
-    ax = axes[0]
+def _panel_raster(ax, demo, alarm, tau, title=True):
     ax.imshow(demo["actions"].T, aspect="auto", cmap=CMAP_ACTIONS, vmin=-1, vmax=1, interpolation="nearest")
     ax.set_ylabel("Trader $i$ (0 ... 65)"); ax.grid(False)
     ax.axhline(cws.N_CONTRA - 0.5, color="#f1c40f", lw=1.4, ls=":")
     ax.text(12, cws.N_CONTRA - 2, "traders 0-19: contrarians (hold out, then capitulate)", fontsize=11, va="bottom",
             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#f1c40f"))
-    ax.legend(handles=[Line2D([], [], marker="s", ls="", color=ACTION_COLORS[k], label=k) for k in ("buy", "hold", "sell")],
-              loc="upper right", ncol=3, framealpha=0.95, title="action each step")
-    ax.set_title(f"Demo market (Phase 1 child {int(demo['child'])}): actions, price, curvature alarm and the herding event")
-    ax = axes[1]
+    ax.legend(handles=[Line2D([], [], marker="s", ls="", color=ACTION_COLORS[k], label=k) for k in ("buy", "hold", "sell")]
+              + [Line2D([], [], color=C_ALARM, ls="--", label=f"alarm {alarm}"), Line2D([], [], color=C_TIP, ls="--", label=f"event {tau}")],
+              loc="upper right", ncol=5, framealpha=0.95, title="action each step")
+    ax.axvline(tau, color=C_TIP, ls="--", lw=1.6); ax.axvline(alarm, color=C_ALARM, ls="--", lw=1.6)
+    if title:
+        ax.set_title(f"Demo market (Phase 1 child {int(demo['child'])}): who buys, holds or sells at every step")
+
+
+def _panel_prices(ax, demo, alarm, tau, title=True):
     for k in range(cws.N_ASSETS):
         ax.plot(demo["prices"][:, k], lw=1.1, label=f"asset {k}")
     ax.axhline(cws.P0, color=C_BASE, ls="-.", lw=1, label="fundamental value 100")
+    ax.axvline(tau, color=C_TIP, ls="--", lw=1.6, label=f"herding event $\\tau^*$ = {tau}")
+    ax.axvline(alarm, color=C_ALARM, ls="--", lw=1.6, label=f"curvature alarm = {alarm}")
     ax.set_ylabel("Price $P_k(t)$\n(currency units)"); ax.legend(loc="upper right", ncol=3, framealpha=0.95)
-    ax = axes[2]
+    if title:
+        ax.set_title("Prices of the four assets: a bubble builds after the herd forms and deflates again")
+
+
+def _panel_mass(ax, demo, alarm, tau, title=True):
     ax.plot(demo["ts"], demo["S"]["mass"], color=C_CURV, lw=2, label="positive-curvature mass $m^+(t)$ (GeomHerd signal)")
     ax.axhline(0.30, color=C_BASE, ls=":", lw=1.2, label="Phase 1 fixed threshold 0.30")
+    ax.axvline(tau, color=C_TIP, ls="--", lw=1.6, label=f"herding event $\\tau^*$ = {tau}")
+    ax.axvline(alarm, color=C_ALARM, ls="--", lw=1.6, label=f"alarm $\\tau_{{geom}}$ = {alarm}")
     ax.set_ylabel("$m^+(t)$\n(dimensionless)"); ax.set_ylim(0, max(0.95, demo["S"]["mass"].max() * 1.8))
     ax.legend(loc="upper right", framealpha=0.95)
-    ax = axes[3]
+    ax.annotate(f"alarm $\\tau_{{geom}}$ = {alarm}\n(z-score rule, calibrated at 10 % FA)", xy=(alarm, 0.05),
+                xytext=(alarm - 440, 0.55), fontsize=11, color=C_ALARM, arrowprops=dict(arrowstyle="->", color=C_ALARM),
+                bbox=dict(boxstyle="round", fc="white", ec=C_ALARM))
+    if title:
+        ax.set_title("The GeomHerd signal: positive-curvature mass of the agreement graph, and its alarm")
+
+
+def _panel_va(ax, demo, alarm, tau, title=True):
     ax.plot(demo["Va"], lw=0.7, color="#8e44ad", alpha=0.3, label="raw $V_a(t)$")
     ax.plot(demo["Va_smooth"], lw=2, color="#8e44ad", label="$V_a(t)$, 20-step causal mean")
     ax.axhline(0.5, color=C_TIP, ls=":", lw=1.2, label="event threshold 0.5")
+    ax.axvline(tau, color=C_TIP, ls="--", lw=1.6, label=f"herding event $\\tau^*$ = {tau}")
+    ax.axvline(alarm, color=C_ALARM, ls="--", lw=1.6, label=f"curvature alarm = {alarm}")
     ax.set_ylabel("Order parameter $V_a(t)$\n(share acting alike, 0-1)"); ax.set_ylim(0, 1.15)
     ax.set_xlabel("Simulator step $t$ (trading rounds)"); ax.legend(loc="upper left", framealpha=0.95)
-    for ax in axes[1:]:
-        ax.axvline(tau, color=C_TIP, ls="--", lw=1.6)
-        if alarm is not None:
-            ax.axvline(alarm, color=C_ALARM, ls="--", lw=1.6)
-    axes[0].axvline(tau, color=C_TIP, ls="--", lw=1.6); axes[0].axvline(alarm, color=C_ALARM, ls="--", lw=1.6)
-    axes[2].annotate(f"alarm $\\tau_{{geom}}$ = {alarm}\n(z-score rule, calibrated at 10 % FA)", xy=(alarm, 0.05),
-                     xytext=(alarm - 440, 0.55), fontsize=11, color=C_ALARM, arrowprops=dict(arrowstyle="->", color=C_ALARM),
-                     bbox=dict(boxstyle="round", fc="white", ec=C_ALARM))
-    axes[3].annotate(f"event $\\tau^*$ = {tau}", xy=(tau, 0.5), xytext=(tau + 120, 0.85), fontsize=11, color=C_TIP,
-                     arrowprops=dict(arrowstyle="->", color=C_TIP), bbox=dict(boxstyle="round", fc="white", ec=C_TIP))
-    axes[3].annotate("", xy=(tau, 0.15), xytext=(alarm, 0.15), arrowprops=dict(arrowstyle="<->", color="#333333", lw=1.5))
-    axes[3].text((tau + alarm) / 2, 0.2, f"lead = {tau - alarm} steps", ha="center", fontsize=12, weight="bold",
-                 bbox=dict(boxstyle="round", fc="white", ec="#333333"))
+    ax.annotate(f"event $\\tau^*$ = {tau}", xy=(tau, 0.5), xytext=(tau + 120, 0.85), fontsize=11, color=C_TIP,
+                arrowprops=dict(arrowstyle="->", color=C_TIP), bbox=dict(boxstyle="round", fc="white", ec=C_TIP))
+    ax.annotate("", xy=(tau, 0.15), xytext=(alarm, 0.15), arrowprops=dict(arrowstyle="<->", color="#333333", lw=1.5))
+    ax.text((tau + alarm) / 2, 0.2, f"lead = {tau - alarm} steps", ha="center", fontsize=12, weight="bold",
+            bbox=dict(boxstyle="round", fc="white", ec="#333333"))
+    if title:
+        ax.set_title("The answer key: the order parameter crosses 0.5 after the alarm")
+
+
+def fig02_money_trace(d):
+    """Four stacked panels (the plan's single money figure)."""
+    demo, ev = d["demo"], d["eval"]
+    tau = demo["tau_star"]
+    alarm, thr, score = demo_alarm(demo, ev)
+    fig, axes = plt.subplots(4, 1, figsize=(12, 11), sharex=True, gridspec_kw={"height_ratios": [1.6, 1, 1, 1]})
+    _panel_raster(axes[0], demo, alarm, tau, title=False)
+    axes[0].set_title(f"Demo market (Phase 1 child {int(demo['child'])}): actions, price, curvature alarm and the herding event")
+    _panel_prices(axes[1], demo, alarm, tau, title=False)
+    _panel_mass(axes[2], demo, alarm, tau, title=False)
+    _panel_va(axes[3], demo, alarm, tau, title=False)
     fig.tight_layout()
     return fig, dict(alarm=alarm, tau_star=tau, lead=tau - alarm, threshold=thr)
+
+
+def fig02_panels(d):
+    """The same four panels as standalone figures: list of (suffix, fig, caption)."""
+    demo, ev = d["demo"], d["eval"]
+    tau = demo["tau_star"]
+    alarm, _, _ = demo_alarm(demo, ev)
+    out = []
+    for suffix, fn, h, cap in [
+        ("a_action_raster", _panel_raster, 5.0, "Demo market: every trader's action at every step; the buy-side herd crystallises while the contrarians hold out"),
+        ("b_prices", _panel_prices, 4.5, "Demo market: asset prices, with the curvature alarm (blue) and the herding event (red)"),
+        ("c_curvature_alarm", _panel_mass, 4.5, "Demo market: the positive-curvature mass and the calibrated alarm, 42 steps before the event"),
+        ("d_order_parameter", _panel_va, 4.5, "Demo market: the order parameter (answer key) crosses 0.5 after the alarm; the gap is the lead")]:
+        fig, ax = plt.subplots(figsize=(12, h))
+        fn(ax, demo, alarm, tau, title=True)
+        ax.set_xlabel("Simulator step $t$ (trading rounds)")
+        fig.tight_layout()
+        out.append((suffix, fig, cap))
+    return out
 
 
 # ------------------------------------------------------------------ fig03 graph snapshots
@@ -199,6 +249,28 @@ def fig03_graph_snapshots(d, times=None):
     return fig, pd.DataFrame(stats)
 
 
+def fig03_panels(d, times=None):
+    """Each agreement-graph snapshot as its own figure: list of (suffix, fig, caption)."""
+    demo, ev = d["demo"], d["eval"]
+    alarm, _, _ = demo_alarm(demo, ev)
+    tau = demo["tau_star"]
+    times = times or [300, alarm, tau + 150]
+    labels = ["calm", "forming (alarm)", "herded"]
+    suffixes = ["a_graph_calm", "b_graph_alarm", "c_graph_herded"]
+    out = []
+    for t, lab, suf in zip(times, labels, suffixes):
+        fig, ax = plt.subplots(figsize=(6.5, 6.2))
+        W = pl.agreement_graph(demo["actions"][t - pl.TW:t])
+        _draw_curvature_graph(ax, W, f"Agreement graph, {lab}: $t$ = {t}")
+        h = [Line2D([], [], color=plt.get_cmap("coolwarm_r")(0.95), lw=3, label="positive curvature (clique)"),
+             Line2D([], [], color=plt.get_cmap("coolwarm_r")(0.05), lw=3, label="negative curvature (bridge)"),
+             Line2D([], [], marker="o", ls="", color="#34495e", label="trader")]
+        ax.legend(handles=h, loc="lower left", framealpha=0.95, fontsize=10)
+        fig.tight_layout()
+        out.append((suf, fig, f"Agreement graph of the demo market, {lab} (step {t}), edges coloured by Ollivier-Ricci curvature"))
+    return out
+
+
 # ------------------------------------------------------------------ fig04 CSAD vs curvature
 def fig04_csad_vs_curvature(d):
     demo = d["demo"]
@@ -223,15 +295,8 @@ def fig04_csad_vs_curvature(d):
 
 
 # ------------------------------------------------------------------ fig05 toy walkthrough
-def fig05_toy_walkthrough(out, title="Five-trader toy: actions, the day-8 agreement graph and its curvatures", labels=None,
-                          event_name="event $\\tau^*$", series_name="$V_a$"):
-    labels = labels or {-1: "sell", 0: "hold", 1: "buy"}
-    colors = {"sell": ACTION_COLORS["sell"], "hold": ACTION_COLORS["hold"], "buy": ACTION_COLORS["buy"],
-              "against": ACTION_COLORS["sell"], "silent": ACTION_COLORS["hold"], "for": ACTION_COLORS["buy"]}
+def _toy_panel_table(ax, out, labels):
     A = out["actions"] if "actions" in out else out["stances"]
-    fig = plt.figure(figsize=(15, 6))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.5, 1.0, 1.15])
-    ax = fig.add_subplot(gs[0])
     ax.imshow(A.T, aspect="auto", cmap=CMAP_ACTIONS, vmin=-1, vmax=1, interpolation="nearest")
     for i in range(A.shape[1]):
         for t in range(A.shape[0]):
@@ -244,7 +309,9 @@ def fig05_toy_walkthrough(out, title="Five-trader toy: actions, the day-8 agreem
     if out.get("tau_star"):
         ax.axvline(out["tau_star"] - 1.5, color=C_TIP, ls="--", lw=1.6)
     ax.set_title(f"action table (shaded: window for day 8; blue dashed: alarm day {out.get('alarm_day')}; red dashed: event day {out.get('tau_star')})", fontsize=11)
-    ax = fig.add_subplot(gs[1])
+
+
+def _toy_panel_graph(ax, out):
     sn = out["snaps"][8]
     G = nx.Graph()
     G.add_nodes_from(range(5))
@@ -258,7 +325,9 @@ def fig05_toy_walkthrough(out, title="Five-trader toy: actions, the day-8 agreem
     nx.draw_networkx_edge_labels(G, pos, {(u, v): f"w={G[u][v]['w']:.2f}\n$\\kappa$={G[u][v]['kappa']:.2f}" for u, v in G.edges},
                                  ax=ax, font_size=10, bbox=dict(fc="white", ec="none", alpha=0.9))
     ax.set_title(f"day-8 graph (w > 0.5), $\\bar\\kappa^+$ = {sn['kbar_plus']:.3f}"); ax.axis("off")
-    ax = fig.add_subplot(gs[2])
+
+
+def _toy_panel_cusum(ax, out, event_name, series_name):
     ax.bar(out["days"], out["kbar_plus"], color=C_CURV, alpha=0.55, label="$\\bar\\kappa^+$ (mean positive curvature)")
     ax.plot(out["days"], out["cusum"], color=C_ALARM, marker="o", lw=2, label="CUSUM $S_t$ (k = 0.1)")
     ax.axhline(out["h"], color=C_ALARM, ls=":", lw=1.4, label="alarm level h = 1.0")
@@ -273,9 +342,32 @@ def fig05_toy_walkthrough(out, title="Five-trader toy: actions, the day-8 agreem
     ax.set_ylim(0, max(out["cusum"].max(), 1.0) * 1.35)
     ax.legend(loc="upper left", fontsize=9, framealpha=0.95)
     ax.set_title(f"alarm day {out['alarm_day']}, {event_name} day {out['tau_star']}, lead {out['lead']}")
+
+
+def fig05_toy_walkthrough(out, title="Five-trader toy: actions, the day-8 agreement graph and its curvatures", labels=None,
+                          event_name="event $\\tau^*$", series_name="$V_a$"):
+    labels = labels or {-1: "sell", 0: "hold", 1: "buy"}
+    fig = plt.figure(figsize=(15, 6))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.5, 1.0, 1.15])
+    _toy_panel_table(fig.add_subplot(gs[0]), out, labels)
+    _toy_panel_graph(fig.add_subplot(gs[1]), out)
+    _toy_panel_cusum(fig.add_subplot(gs[2]), out, event_name, series_name)
     fig.suptitle(title)
     fig.tight_layout()
     return fig
+
+
+def fig05_panels(out, labels=None, event_name="event $\\tau^*$", series_name="$V_a$", who="trader"):
+    """The three toy panels as standalone figures: list of (suffix, fig, caption)."""
+    labels = labels or {-1: "sell", 0: "hold", 1: "buy"}
+    res = []
+    fig, ax = plt.subplots(figsize=(9, 4.5)); _toy_panel_table(ax, out, labels); fig.tight_layout()
+    res.append(("a_toy_actions", fig, f"Five-{who} toy: the action table, with the day-8 window shaded and the alarm and event days marked"))
+    fig, ax = plt.subplots(figsize=(6, 5.5)); _toy_panel_graph(ax, out); fig.tight_layout()
+    res.append(("b_toy_graph", fig, "Five-agent toy: the day-8 agreement graph with the weight and curvature of every edge"))
+    fig, ax = plt.subplots(figsize=(8, 4.8)); _toy_panel_cusum(ax, out, event_name, series_name); fig.tight_layout()
+    res.append(("c_toy_cusum", fig, "Five-agent toy: mean positive curvature, its CUSUM, the order parameter, and the alarm before the event"))
+    return res
 
 
 def toy_numbers_table(out, summary_fn):

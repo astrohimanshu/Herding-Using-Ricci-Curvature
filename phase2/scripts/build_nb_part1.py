@@ -145,6 +145,17 @@ code(r"""fig = F.fig05_toy_walkthrough(toy)
 S.fig(fig, "toy-walkthrough", ppt_name="p1_fig05_toy_walkthrough", caption="Five traders: A, B, C form a buying clique (positive curvature) two days before D's capitulation tips the order parameter", source="p1_tab01_toy_numbers.csv")
 plt.show()""")
 
+md(r"""The same three panels as separate images (action table, day-8 graph, CUSUM chart).""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig05_panels(toy), 0)
+S.fig(fig, "toy-actions", ppt_name=f"p1_fig05{suffix}", caption=cap, source="p1_tab01_toy_numbers.csv"); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig05_panels(toy), 1)
+S.fig(fig, "toy-graph", ppt_name=f"p1_fig05{suffix}", caption=cap, source="p1_tab01_toy_numbers.csv"); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig05_panels(toy), 2)
+S.fig(fig, "toy-cusum", ppt_name=f"p1_fig05{suffix}", caption=cap, source="p1_tab01_toy_numbers.csv"); plt.show()""")
+
 md(r"""**Where negative curvature comes from.** The toy above only shows a clique. The Phase 1 two-triangles example (two cliques joined by one bridge edge) is the smallest graph with both signs; it is reproduced here with the pipeline functions, and the "forbidden" distance $d=1-w$ is shown to flip the bridge's sign.""")
 
 code(r"""W2 = np.zeros((6, 6))
@@ -177,6 +188,21 @@ S.fig(fig, "money-trace", ppt_name="p1_fig02_money_trace",
       caption=f"Demo market: the curvature alarm fires at step {info['alarm']}, {info['lead']} steps before the crowd tips at step {info['tau_star']}, while the contrarians still hold out", source="phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv")
 plt.show()""")
 
+md(r"""The four panels as separate images: the action raster, the prices, the curvature signal with its alarm, and the order parameter.""")
+
+code(r"""SRC = "phase2/results/part1/runs/ramp_c004.npz, eval_detectors.csv"
+suffix, fig, cap = F.one_panel(F.fig02_panels(d), 0)
+S.fig(fig, "demo-action-raster", ppt_name=f"p1_fig02{suffix}", caption=cap, source=SRC); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig02_panels(d), 1)
+S.fig(fig, "demo-prices", ppt_name=f"p1_fig02{suffix}", caption=cap, source=SRC); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig02_panels(d), 2)
+S.fig(fig, "demo-curvature-alarm", ppt_name=f"p1_fig02{suffix}", caption=cap, source=SRC); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig02_panels(d), 3)
+S.fig(fig, "demo-order-parameter", ppt_name=f"p1_fig02{suffix}", caption=cap, source=SRC); plt.show()""")
+
 md(r"""**Three snapshots of the agreement graph** of the demo market: calm, at the alarm, and once herded; edges coloured by curvature.""")
 
 code(r"""fig, stats = F.fig03_graph_snapshots(d)
@@ -184,6 +210,17 @@ S.fig(fig, "graph-snapshots", ppt_name="p1_fig03_graph_snapshots",
       caption="Agreement graph of the demo market: sparse when calm, a clique forming at the alarm, one dense positively curved block once herded", source="phase2/results/part1/runs/ramp_c004.npz")
 plt.show(); print(stats.to_string(index=False))
 S.table(stats, "graph-snapshot-stats")""")
+
+md(r"""Each snapshot as its own image.""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig03_panels(d), 0)
+S.fig(fig, "graph-calm", ppt_name=f"p1_fig03{suffix}", caption=cap, source="phase2/results/part1/runs/ramp_c004.npz"); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig03_panels(d), 1)
+S.fig(fig, "graph-alarm", ppt_name=f"p1_fig03{suffix}", caption=cap, source="phase2/results/part1/runs/ramp_c004.npz"); plt.show()""")
+
+code(r"""suffix, fig, cap = F.one_panel(F.fig03_panels(d), 2)
+S.fig(fig, "graph-herded", ppt_name=f"p1_fig03{suffix}", caption=cap, source="phase2/results/part1/runs/ramp_c004.npz"); plt.show()""")
 
 md(r"""**Curvature against CSAD** on the same run: the geometric signal (from actions) and the classical dispersion ruler (from prices).""")
 
