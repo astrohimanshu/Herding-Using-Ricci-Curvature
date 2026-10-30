@@ -44,3 +44,4 @@ One plain-language sentence per image and the CSV it was drawn from.
 - `p1_fig04_csad_vs_curvature_slide` — Slide-sized redraw of p1_fig04: positive-curvature mass (actions) against CSAD (prices) on the demo market (source: phase2/results/part1/runs/ramp_c004.npz)
 - `p1_fig05a_toy_actions_slide` — Slide-sized redraw of p1_fig05a: the five-trader action table with the day-8 window, alarm day and event day (source: p1_tab01_toy_numbers.csv)
 - `p1_fig05b_toy_graph_slide` — Slide-sized redraw of p1_fig05b: the toy's day-8 graph with the weight and curvature of every edge (source: p1_tab01_toy_numbers.csv)
+- `p2_fig04_demo_ramp_gradual_slide` — Slide-sized redraw of p2_fig04 (gradual crowd, seed 84): stances, the crowd's mean with t_c and tau_obs, and the bridge share with its CUSUM alarm (day 134, lead 16 d) (source: phase2/results/part2/delta0.5/seed084.npz, leads_delta0.5.csv, demo_seeds.json)
